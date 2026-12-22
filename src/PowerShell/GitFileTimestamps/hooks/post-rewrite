@@ -1,0 +1,14 @@
+#!/bin/sh
+# managed-by: GitFileTimestamps
+# post-rewrite <amend|rebase>
+# Runs after `git rebase` and `git pull --rebase`. Amend doesn't rewrite work-tree files, so it's ignored.
+
+[ "$1" = "rebase" ] || exit 0
+[ "$GIT_FILE_TIMESTAMPS_DISABLE" = "1" ] && exit 0
+command -v pwsh >/dev/null 2>&1 || exit 0
+
+GFT_MODULE="$(git rev-parse --path-format=absolute --git-path hooks)/GitFileTimestamps/GitFileTimestamps.psm1" \
+  pwsh -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+  -Command 'Import-Module -Name $env:GFT_MODULE; Restore-GitFileTimestamp -Quiet'
+
+exit 0

@@ -1,0 +1,13 @@
+#!/bin/sh
+# managed-by: GitFileTimestamps
+# post-merge <1 if squash merge>
+# Runs after `git merge` and `git pull` (merge or fast-forward).
+
+[ "$GIT_FILE_TIMESTAMPS_DISABLE" = "1" ] && exit 0
+command -v pwsh >/dev/null 2>&1 || exit 0
+
+GFT_MODULE="$(git rev-parse --path-format=absolute --git-path hooks)/GitFileTimestamps/GitFileTimestamps.psm1" \
+  pwsh -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+  -Command 'Import-Module -Name $env:GFT_MODULE; Restore-GitFileTimestamp -Quiet'
+
+exit 0

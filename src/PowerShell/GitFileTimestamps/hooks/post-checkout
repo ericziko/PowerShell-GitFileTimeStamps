@@ -1,0 +1,17 @@
+#!/bin/sh
+# managed-by: GitFileTimestamps
+# post-checkout <prev-HEAD> <new-HEAD> <1=branch checkout|0=file checkout>
+# Runs after checkout/switch/restore-from-commit and at the end of clone (if installed via a template).
+
+[ "$GIT_FILE_TIMESTAMPS_DISABLE" = "1" ] && exit 0
+command -v pwsh >/dev/null 2>&1 || exit 0
+
+# A rebase checks out commits one by one; post-rewrite handles it once at the end.
+[ -d "$(git rev-parse --git-path rebase-merge)" ] && exit 0
+[ -d "$(git rev-parse --git-path rebase-apply)" ] && exit 0
+
+GFT_MODULE="$(git rev-parse --path-format=absolute --git-path hooks)/GitFileTimestamps/GitFileTimestamps.psm1" \
+  pwsh -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+  -Command 'Import-Module -Name $env:GFT_MODULE; Restore-GitFileTimestamp -Quiet'
+
+exit 0
